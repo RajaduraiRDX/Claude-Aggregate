@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AIMS Research Console</title>
+<style>
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f0f2f5;
+    color: #2c3e50;
+}
+
+header {
+    background: #1a252f;
+    color: white;
+    padding: 16px 32px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+header h1 { font-size: 20px; font-weight: 600; }
+header span { font-size: 13px; color: #aaa; }
+
+.main { max-width: 1200px; margin: 0 auto; padding: 24px; }
+
+/* Upload card */
+.upload-card {
+    background: white;
+    border-radius: 10px;
+    padding: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    margin-bottom: 24px;
+}
+
+.upload-card h2 { font-size: 15px; margin-bottom: 16px; color: #555; text-transform: uppercase; letter-spacing: 0.5px; }
+
+.form-row {
+    display: flex;
+    gap: 16px;
+    align-items: flex-end;
+    flex-wrap: wrap;
+}
+
+.form-group { display: flex; flex-direction: column; gap: 6px; }
+.form-group label { font-size: 13px; font-weight: 600; color: #555; }
+.form-group input[type="text"],
+.form-group input[type="number"] {
+    padding: 9px 12px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 14px;
+    width: 180px;
+}
+
+.file-label {
+    display: inline-block;
+    padding: 9px 16px;
+    background: #ecf0f1;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+#file-input { display: none; }
+#file-name  { font-size: 13px; color: #777; margin-top: 4px; }
+
+.btn-analyze {
+    padding: 10px 28px;
+    background: #1abc9c;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 15px;
+    cursor: pointer;
+    font-weight: 600;
+}
+.btn-analyze:hover { background: #16a085; }
+
+.error {
+    background: #fdecea;
+    color: #c0392b;
+    padding: 10px 16px;
+    border-radius: 6px;
+    margin-top: 12px;
+    font-size: 14px;
+}
+
+/* Metric cards */
+.metrics-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.metric-card {
+    background: white;
+    border-radius: 10px;
+    padding: 18px 16px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+    border-top: 3px solid #1abc9c;
+}
+
+.metric-card.texture { border-top-color: #3498db; }
+.metric-card.shape   { border-top-color: #9b59b6; }
+
+.metric-card .label { font-size: 11px; color: #888; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+.metric-card .value { font-size: 22px; font-weight: 700; color: #2c3e50; }
+.metric-card .unit  { font-size: 12px; color: #aaa; }
+
+/* Images grid */
+.images-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.img-card {
+    background: white;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+}
+
+.img-card img {
+    width: 100%;
+    display: block;
+    height: 180px;
+    object-fit: cover;
+}
+
+.img-card .caption {
+    padding: 8px 12px;
+    font-size: 12px;
+    color: #666;
+    text-align: center;
+    background: #fafafa;
+}
+
+/* Results table */
+.results-card {
+    background: white;
+    border-radius: 10px;
+    padding: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+    margin-bottom: 24px;
+}
+
+.results-card h2 { font-size: 15px; color: #555; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 16px; }
+
+table { width: 100%; border-collapse: collapse; }
+thead th {
+    background: #2c3e50;
+    color: white;
+    padding: 10px 14px;
+    text-align: left;
+    font-size: 13px;
+    font-weight: 600;
+}
+tbody tr:nth-child(even) { background: #f9f9f9; }
+tbody td { padding: 9px 14px; font-size: 14px; border-bottom: 1px solid #eee; }
+tbody tr:hover { background: #eef7f5; }
+
+.section-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: white;
+    padding: 4px 14px;
+    letter-spacing: 0.5px;
+}
+
+.section-size   { background: #1abc9c; }
+.section-shape  { background: #9b59b6; }
+.section-texture{ background: #3498db; }
+
+/* Export buttons */
+.export-row { display: flex; gap: 12px; margin-bottom: 24px; }
+.btn-export {
+    padding: 9px 20px;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    cursor: pointer;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-block;
+}
+.btn-csv  { background: #27ae60; color: white; }
+.btn-csv:hover { background: #1e8449; }
+
+</style>
+</head>
+<body>
+
+<header>
+    <div>
+        <div style="font-size:11px;color:#888;margin-bottom:2px;">CIVIL ENGINEERING LAB</div>
+        <h1>AIMS Research Console</h1>
+    </div>
+    <span style="margin-left:auto;">Aggregate Image Measurement System</span>
+</header>
+
+<div class="main">
+
+    <!-- Upload form -->
+    <div class="upload-card">
+        <h2>Upload Aggregate Image</h2>
+        <form action="/upload" method="POST" enctype="multipart/form-data">
+            <div class="form-row">
+
+                <div class="form-group">
+                    <label>Image file</label>
+                    <label class="file-label" for="file-input">📁 Choose image</label>
+                    <input type="file" id="file-input" name="image" accept="image/*" required
+                           onchange="document.getElementById('file-name').textContent = this.files[0]?.name || ''">
+                    <span id="file-name">No file chosen</span>
+                </div>
+
+                <div class="form-group">
+                    <label>Calibration (mm / pixel)</label>
+                    <input type="number" name="mm_per_px" value="0.058" step="0.001" min="0.001" required>
+                    <span style="font-size:11px;color:#aaa;">e.g. 0.058 for scanner at 440 dpi</span>
+                </div>
+
+                <div class="form-group">
+                    <label>&nbsp;</label>
+                    <button type="submit" class="btn-analyze">Analyze image</button>
+                </div>
+
+            </div>
+        </form>
+
+        {% if error %}
+        <div class="error">{{ error }}</div>
+        {% endif %}
+    </div>
+
+    {% if filename %}
+
+    <!-- Export -->
+    <div class="export-row">
+        <a href="/results/results.csv" class="btn-export btn-csv">⬇ Download CSV</a>
+    </div>
+
+    <!-- Key metric cards -->
+    <div class="metrics-row">
+        <div class="metric-card">
+            <div class="label">Area</div>
+            <div class="value">{{ area }}</div>
+            <div class="unit">mm²</div>
+        </div>
+        <div class="metric-card">
+            <div class="label">Feret max</div>
+            <div class="value">{{ feret_max }}</div>
+            <div class="unit">mm</div>
+        </div>
+        <div class="metric-card shape">
+            <div class="label">Circularity</div>
+            <div class="value">{{ circularity }}</div>
+            <div class="unit">0–1</div>
+        </div>
+        <div class="metric-card shape">
+            <div class="label">Angularity index</div>
+            <div class="value">{{ angularity }}</div>
+            <div class="unit">0–1</div>
+        </div>
+        <div class="metric-card texture">
+            <div class="label">GLCM contrast</div>
+            <div class="value">{{ glcm_contrast }}</div>
+            <div class="unit">texture</div>
+        </div>
+        <div class="metric-card texture">
+            <div class="label">Roughness (σ)</div>
+            <div class="value">{{ roughness }}</div>
+            <div class="unit">Laplacian std</div>
+        </div>
+    </div>
+
+    <!-- Image visualisations -->
+    <div class="images-grid">
+        <div class="img-card">
+            <img src="/uploads/{{ filename }}" alt="Original">
+            <div class="caption">Original</div>
+        </div>
+        <div class="img-card">
+            <img src="/processed/gray_{{ filename }}" alt="Grayscale + CLAHE">
+            <div class="caption">Grayscale + CLAHE</div>
+        </div>
+        <div class="img-card">
+            <img src="/processed/binary_{{ filename }}" alt="Thresholded">
+            <div class="caption">Otsu threshold</div>
+        </div>
+        <div class="img-card">
+            <img src="/processed/{{ filename }}" alt="Annotated">
+            <div class="caption">Annotated (contour / hull / Feret)</div>
+        </div>
+        <div class="img-card">
+            <img src="/processed/grad_{{ filename }}" alt="Gradient map">
+            <div class="caption">Gradient map</div>
+        </div>
+        <div class="img-card">
+            <img src="/processed/lbp_{{ filename }}" alt="LBP map">
+            <div class="caption">LBP texture map</div>
+        </div>
+    </div>
+
+    <!-- Full results table -->
+    <div class="results-card">
+        <h2>Full measurement results — {{ filename }}</h2>
+        <table>
+            <thead>
+                <tr><th>Parameter</th><th>Value</th><th>Unit</th></tr>
+            </thead>
+            <tbody>
+                <tr><td colspan="3" class="section-label section-size">SIZE</td></tr>
+                <tr><td>Area</td><td>{{ area }}</td><td>mm²</td></tr>
+                <tr><td>Perimeter</td><td>{{ perimeter }}</td><td>mm</td></tr>
+                <tr><td>Equivalent diameter</td><td>{{ equiv_diameter }}</td><td>mm</td></tr>
+                <tr><td>Feret max (caliper)</td><td>{{ feret_max }}</td><td>mm</td></tr>
+                <tr><td>Feret min (caliper)</td><td>{{ feret_min }}</td><td>mm</td></tr>
+                <tr><td>Bounding width</td><td>{{ width }}</td><td>mm</td></tr>
+                <tr><td>Bounding height</td><td>{{ height }}</td><td>mm</td></tr>
+
+                <tr><td colspan="3" class="section-label section-shape">SHAPE</td></tr>
+                <tr><td>Circularity (4πA/P²)</td><td>{{ circularity }}</td><td>0–1</td></tr>
+                <tr><td>Aspect ratio (W/H)</td><td>{{ aspect_ratio }}</td><td>—</td></tr>
+                <tr><td>Solidity (A/hull area)</td><td>{{ solidity }}</td><td>0–1</td></tr>
+                <tr><td>Elongation (Fmax/Fmin)</td><td>{{ elongation }}</td><td>—</td></tr>
+                <tr><td>Angularity index</td><td>{{ angularity }}</td><td>0–1</td></tr>
+
+                <tr><td colspan="3" class="section-label section-texture">SURFACE TEXTURE</td></tr>
+                <tr><td>GLCM contrast</td><td>{{ glcm_contrast }}</td><td>—</td></tr>
+                <tr><td>GLCM correlation</td><td>{{ glcm_correlation }}</td><td>—</td></tr>
+                <tr><td>GLCM energy</td><td>{{ glcm_energy }}</td><td>—</td></tr>
+                <tr><td>GLCM homogeneity</td><td>{{ glcm_homogeneity }}</td><td>—</td></tr>
+                <tr><td>Roughness (Laplacian σ)</td><td>{{ roughness }}</td><td>—</td></tr>
+                <tr><td>Entropy (Shannon)</td><td>{{ entropy }}</td><td>bits</td></tr>
+
+                <tr><td colspan="3" class="section-label" style="background:#7f8c8d;">CALIBRATION</td></tr>
+                <tr><td>Calibration factor</td><td>{{ mm_per_px }}</td><td>mm/px</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    {% endif %}
+
+</div>
+</body>
+</html>
